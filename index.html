@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kutus Mall - Shop Online in Kenya</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f5f5f5}
+.topbar{background:#ff6a00;color:#fff;padding:8px;text-align:center;font-size:13px;font-weight:bold}
+header{background:#fff;padding:12px 15px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.logo{font-size:22px;font-weight:900;color:#ff6a00} .logo span{color:#111}
+.search{flex:1;display:flex;background:#eee;border-radius:20px;overflow:hidden}
+.search input{flex:1;border:none;background:transparent;padding:10px;outline:none}
+.search button{background:#ff6a00;color:#fff;border:none;padding:0 14px;font-weight:bold;cursor:pointer}
+.icons{display:flex;gap:12px;font-size:20px;cursor:pointer}
+.icons a{text-decoration:none}
+.hero{background:linear-gradient(135deg,#ff6a00,#ff9a00);color:#fff;padding:25px 15px;border-radius:0 0 20px 20px}
+.hero h1{font-size:26px;line-height:1.2}
+.hero p{margin:10px 0;font-size:14px;opacity:.9}
+.hero button{background:#fff;color:#ff6a00;border:none;padding:11px 20px;border-radius:20px;font-weight:bold;cursor:pointer}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:15px}
+.cat{background:#fff;padding:10px 14px;border-radius:20px;white-space:nowrap;font-size:13px;font-weight:bold;cursor:pointer;border:1px solid #ddd}
+.cat.active{background:#ff6a00;color:#fff;border-color:#ff6a00}
+.section{padding:0 15px 15px}
+.section h2{font-size:18px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.06);cursor:pointer}
+.card img{width:100%;height:140px;object-fit:cover}
+.card .info{padding:10px}
+.card h3{font-size:13px;height:32px;overflow:hidden}
+.price{color:#ff6a00;font-weight:900;margin:6px 0}
+.old{color:#999;text-decoration:line-through;font-size:12px;font-weight:400;margin-left:5px}
+.card button{width:100%;background:#111;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:bold;cursor:pointer}
+.card button:hover{background:#ff6a00}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee}
+.bottomnav a{text-decoration:none;color:#333;font-size:12px;text-align:center}
+.bottomnav a b{display:block;font-size:20px}
+.cart-badge{background:red;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;position:absolute;margin:-5px 0 0 -5px}
+</style>
+</head>
+<body>
+<div class="topbar">🚚 FREE DELIVERY in Kutus on orders over KES 1,000 | Call 0712 345 678</div>
+<header>
+<div class="logo">KUTUS<span>MALL</span></div>
+<div class="search"><input id="searchInput" placeholder="Search phones, shoes..."><button onclick="searchNow()">🔍</button></div>
+<div class="icons">
+<a href="cart.html">🛒<span class="cart-badge" id="cartCount">0</span></a>
+<a href="login.html">👤</a>
+</div>
+</header>
+
+<div class="hero">
+<h1>Shop Like Jumia,<br>Delivered in Kutus!</h1>
+<p>Phones, Shoes, Clothes, Electronics - Pay with M-Pesa</p>
+<button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+</div>
+
+<div class="cats" id="cats">
+<div class="cat active" onclick="filterCat('All',this)">All</div>
+<div class="cat" onclick="filterCat('Phones',this)">📱 Phones</div>
+<div class="cat" onclick="filterCat('Shoes',this)">👟 Shoes</div>
+<div class="cat" onclick="filterCat('Fashion',this)">👕 Fashion</div>
+<div class="cat" onclick="filterCat('Electronics',this)">🔌 Electronics</div>
+<div class="cat" onclick="filterCat('Beauty',this)">💄 Beauty</div>
+</div>
+
+<div class="section" id="products">
+<h2>🔥 Hot Deals Today</h2>
+<div class="grid" id="grid"></div>
+</div>
+
+<!-- PRODUCT VIEW POPUP -->
+<div id="viewBox" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center;padding:15px">
+<div style="background:#fff;width:100%;max-width:420px;border-radius:15px;overflow:hidden">
+<img id="viewImg" style="width:100%;height:260px;object-fit:cover">
+<div style="padding:15px">
+<h3 id="viewName" style="font-size:16px"></h3>
+<p id="viewPrice" style="color:#ff6a00;font-weight:900;font-size:18px;margin:8px 0"></p>
+<p style="font-size:13px;color:#666">✅ In Stock | 🚚 Delivery in Kutus in 1-2 days | 💰 Pay with M-Pesa on Delivery<br><br>⭐ 4.8 (234 reviews) | 100+ sold this week</p>
+<button id="viewAddBtn" style="width:100%;background:#ff6a00;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px;cursor:pointer">Add to Cart 🛒</button>
+<button onclick="closeView()" style="width:100%;background:#eee;border:none;padding:11px;border-radius:10px;margin-top:8px;cursor:pointer">Close ✕</button>
+</div>
+</div>
+<div style="height:70px"></div>
+<div class="bottomnav">
+<a href="index.html"><b>🏠</b>Home</a>
+<a href="cart.html"><b>🛒</b>Cart</a>
+<a href="login.html"><b>👤</b>Account</a>
+<a href="admin.html"><b>⚙️</b>Admin</a>
+</div>
+
+<script>
+let products=[
+{id:1,name:"Samsung Galaxy A14 128GB 4GB RAM",price:18999,old:22999,cat:"Phones",img:"https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400"},
+{id:2,name:"Tecno Spark 10 128GB 8GB RAM",price:15499,old:18999,cat:"Phones",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400"},
+{id:3,name:"Infinix Hot 30 128GB 8GB RAM",price:16999,old:19999,cat:"Phones",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400"},
+{id:4,name:"Redmi Note 13 256GB 8GB RAM",price:26499,old:29999,cat:"Phones",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"},
+{id:5,name:"iPhone 11 128GB Refurbished",price:38999,old:45999,cat:"Phones",img:"https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=400"},
+{id:6,name:"Nokia C32 64GB 4GB RAM",price:12499,old:14999,cat:"Phones",img:"https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=400"},
+{id:7,name:"Samsung Galaxy S21 128GB",price:45999,old:54999,cat:"Phones",img:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400"},
+{id:8,name:"Tecno Camon 20 256GB",price:22999,old:26999,cat:"Phones",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400"},
+{id:9,name:"iPhone 13 128GB",price:74999,old:84999,cat:"Phones",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400"},
+{id:10,name:"Oppo A58 128GB 6GB RAM",price:21999,old:25999,cat:"Phones",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400"},
+{id:11,name:"Nike Air Running Shoes White",price:3499,old:4999,cat:"Shoes",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
+{id:12,name:"Adidas Sneakers Unisex Black",price:3999,old:5500,cat:"Shoes",img:"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400"},
+{id:13,name:"Ladies Heels Elegant Black",price:1899,old:2800,cat:"Shoes",img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400"},
+{id:14,name:"Men's Leather Loafers Brown",price:2499,old:3500,cat:"Shoes",img:"https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=400"},
+{id:15,name:"White Canvas Sneakers Unisex",price:1299,old:1999,cat:"Shoes",img:"https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=400"},
+{id:16,name:"Kids Sports Shoes Pink",price:1499,old:2200,cat:"Shoes",img:"https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=400"},
+{id:17,name:"Nike Jordan Retro Red",price:5999,old:7999,cat:"Shoes",img:"https://images.unsplash.com/photo-1552346154-21d32810aba3?w=400"},
+{id:18,name:"Puma Running Shoes Blue",price:3299,old:4599,cat:"Shoes",img:"https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400"},
+{id:19,name:"Men's Official Shoes Black",price:2999,old:4200,cat:"Shoes",img:"https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=400"},
+{id:20,name:"Ladies Sandals Flat Brown",price:999,old:1500,cat:"Shoes",img:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400"},
+{id:21,name:"Men's Classic T-Shirt Black",price:799,old:1200,cat:"Fashion",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400"},
+{id:22,name:"Ladies Handbag Leather Brown",price:1899,old:2800,cat:"Fashion",img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400"},
+{id:23,name:"Men's Denim Jacket Blue",price:2499,old:3800,cat:"Fashion",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400"},
+{id:24,name:"Ladies Summer Dress Floral",price:1599,old:2400,cat:"Fashion",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400"},
+{id:25,name:"Men's Hoodie Grey Warm",price:1799,old:2600,cat:"Fashion",img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400"},
+{id:26,name:"Ankara Dress African Print",price:2299,old:3200,cat:"Fashion",img:"https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400"},
+{id:27,name:"Men's Jeans Slim Fit Blue",price:1499,old:2200,cat:"Fashion",img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=400"},
+{id:28,name:"Ladies Blazer Official Black",price:2199,old:3200,cat:"Fashion",img:"https://images.unsplash.com/photo-1591369822096-ffd140ec948f?w=400"},
+{id:29,name:"Men's Suit 2 Piece Navy",price:5999,old:8500,cat:"Fashion",img:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=400"},
+{id:30,name:"Ladies Crop Top White",price:699,old:1100,cat:"Fashion",img:"https://images.unsplash.com/photo-1509631179647-0177331693ae?w=400"},
+{id:31,name:"Wireless Bluetooth Earbuds Pro",price:1499,old:2500,cat:"Electronics",img:"https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400"},
+{id:32,name:"Smart Watch Fitness Tracker",price:2999,old:4500,cat:"Electronics",img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"},
+{id:33,name:"32 inch Smart TV Netflix",price:18999,old:23999,cat:"Electronics",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400"},
+{id:34,name:"Bluetooth Speaker Portable",price:2199,old:3200,cat:"Electronics",img:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400"},
+{id:35,name:"Electric Kettle 1.8L Fast Boil",price:1899,old:2600,cat:"Electronics",img:"https://images.unsplash.com/photo-1594213114663-d94db9b17125?w=400"},
+{id:36,name:"Rechargeable Fan + Light",price:3499,old:4800,cat:"Electronics",img:"https://images.unsplash.com/photo-1565151443833-29bf49e8d5a3?w=400"},
+{id:37,name:"HP ProBook Laptop 8GB 256GB",price:54999,old:64999,cat:"Electronics",img:"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400"},
+{id:38,name:"Solar Power Bank 20000mAh",price:2499,old:3600,cat:"Electronics",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400"},
+{id:39,name:"Wireless Mouse Logitech",price:999,old:1500,cat:"Electronics",img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400"},
+{id:40,name:"Keyboard + Mouse Combo",price:1499,old:2200,cat:"Electronics",img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400"},
+{id:41,name:"Vitamin C Face Serum 30ml",price:999,old:1500,cat:"Beauty",img:"https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400"},
+{id:42,name:"Makeup Kit 24 Colors Palette",price:1499,old:2300,cat:"Beauty",img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400"},
+{id:43,name:"Hair Straightener Ceramic",price:1899,old:2700,cat:"Beauty",img:"https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=400"},
+{id:44,name:"Perfume 100ml Long Lasting",price:1299,old:1999,cat:"Beauty",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400"},
+{id:45,name:"Shea Butter Body Lotion 400ml",price:649,old:950,cat:"Beauty",img:"https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400"},
+{id:46,name:"Human Hair Wig 22 Inch Black",price:4999,old:6999,cat:"Beauty",img:"https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=400"},
+{id:47,name:"Lipstick Set 6 Colors Matte",price:899,old:1400,cat:"Beauty",img:"https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=400"},
+{id:48,name:"Face Cleanser 150ml",price:749,old:1100,cat:"Beauty",img:"https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400"},
+{id:49,name:"Nail Polish Set 12 Colors",price:799,old:1200,cat:"Beauty",img:"https://images.unsplash.com/photo-1604654894610-df63bc536371?w=400"},
+{id:50,name:"Hair Dryer 2200W Professional",price:2199,old:3100,cat:"Beauty",img:"https://images.unsplash.com/photo-1522337660859-02fbefca4702?w=400"},
+{id:51,name:"Non-Stick Pot Set 5pcs",price:3999,old:5500,cat:"Home",img:"https://images.unsplash.com/photo-1584990347449-a2d4c2c6e1e2?w=400"},
+{id:52,name:"Bedsheet Set King 4pcs",price:1899,old:2800,cat:"Home",img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400"},
+{id:53,name:"LED Ring Light + Tripod",price:1799,old:2600,cat:"Home",img:"https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400"},
+{id:54,name:"Water Dispenser Hot & Cold",price:7999,old:9999,cat:"Home",img:"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400"},
+{id:55,name:"2-Burner Gas Cooker + Grill",price:6499,old:8200,cat:"Home",img:"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400"},
+{id:56,name:"Sofa Set 3-Seater Grey",price:29999,old:39999,cat:"Home",img:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400"},
+{id:57,name:"Dinner Set 24pcs Ceramic",price:3499,old:4800,cat:"Home",img:"https://images.unsplash.com/photo-1584990347449-a2d4c2c6e1e2?w=400"},
+{id:58,name:"Curtains 2pcs - Elegant",price:1499,old:2200,cat:"Home",img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400"},
+{id:59,name:"Wall Clock Modern Black",price:899,old:1300,cat:"Home",img:"https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=400"},
+{id:60,name:"Vacuum Flask 1L Stainless",price:1199,old:1800,cat:"Home",img:"https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400"},
+{id:61,name:"Baby Diapers Size 3 58pcs",price:1499,old:1900,cat:"Baby",img:"https://images.unsplash.com/photo-1584839404042-8bc21d240e91?w=400"},
+{id:62,name:"Baby Stroller Foldable",price:8999,old:11500,cat:"Baby",img:"https://images.unsplash.com/photo-1591348278863-a8fb3888e2aa?w=400"},
+{id:63,name:"Baby Bottle Set 3pcs",price:999,old:1400,cat:"Baby",img:"https://images.unsplash.com/photo-1584839404042-8bc21d240e91?w=400"},
+{id:64,name:"Baby Blanket Soft Pink",price:799,old:1200,cat:"Baby",img:"https://images.unsplash.com/photo-1591348278863-a8fb3888e2aa?w=400"},
+{id:65,name:"Baby Walker Musical",price:3999,old:5200,cat:"Baby",img:"https://images.unsplash.com/photo-1519689680058-324335c77eba?w=400"},
+{id:66,name:"Kids Toy Car Remote Control",price:1999,old:2900,cat:"Toys",img:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400"},
+{id:67,name:"Lego Building Blocks 200pcs",price:1499,old:2200,cat:"Toys",img:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400"},
+{id:68,name:"Teddy Bear Large 1M",price:1799,old:2600,cat:"Toys",img:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400"},
+{id:69,name:"Kids Bicycle 20 Inch",price:7999,old:9999,cat:"Toys",img:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400"},
+{id:70,name:"Doll Set For Girls",price:1299,old:1900,cat:"Toys",img:"https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400"},
+{id:71,name:"Football Official Size 5",price:999,old:1400,cat:"Sports",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400"},
+{id:72,name:"Gym Dumbbells Set 20KG",price:4999,old:6800,cat:"Sports",img:"https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=400"},
+{id:73,name:"Yoga Mat Non-Slip",price:1199,old:1800,cat:"Sports",img:"https://images.unsplash.com/photo-1592432678016-e910b452f9a2?w=400"},
+{id:74,name:"Skipping Rope Adjustable",price:499,old:800,cat:"Sports",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400"},
+{id:75,name:"Basketball Official",price:1299,old:1900,cat:"Sports",img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400"},
+{id:76,name:"Men's Watch Leather Strap",price:1999,old:3000,cat:"Fashion",img:"https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400"},
+{id:77,name:"Sunglasses UV Protection",price:899,old:1400,cat:"Fashion",img:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400"},
+{id:78,name:"Backpack School / Laptop",price:1499,old:2200,cat:"Fashion",img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400"},
+{id:79,name:"Cap - Baseball Black",price:499,old:800,cat:"Fashion",img:"https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400"},
+{id:80,name:"Belt Leather Brown",price:699,old:1000,cat:"Fashion",img:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=400"},
+{id:81,name:"Microwave Oven 20L",price:8999,old:11500,cat:"Electronics",img:"https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?w=400"},
+{id:82,name:"Blender 2 in 1 - 1.5L",price:2799,old:3800,cat:"Electronics",img:"https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=400"},
+{id:83,name:"Iron Box Steam - Philips",price:2499,old:3400,cat:"Electronics",img:"https://images.unsplash.com/photo-1574269909862-7e1d70bb8078?w=400"},
+{id:84,name:"Extension Cable 4 Socket",price:799,old:1200,cat:"Electronics",img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400"},
+{id:85,name:"CCTV Camera WiFi 1080p",price:3499,old:4800,cat:"Electronics",img:"https://images.unsplash.com/photo-1558002038-1055907df827?w=400"},
+{id:86,name:"Rice Cooker 1.8L",price:2999,old:4100,cat:"Home",img:"https://images.unsplash.com/photo-1584990347449-a2d4c2c6e1e2?w=400"},
+{id:87,name:"Air Fryer 4.5L Digital",price:7999,old:10500,cat:"Home",img:"https://images.unsplash.com/photo-1584990347449-a2d4c2c6e1e2?w=400"},
+{id:88,name:"Washing Machine 7KG",price:32999,old:39999,cat:"Home",img:"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=400"},
+{id:89,name:"Fridge 200L Double Door",price:45999,old:54999,cat:"Home",img:"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc?w=400"},
+{id:90,name:"Gas Cylinder 13KG + Burner",price:5499,old:6800,cat:"Home",img:"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400"},
+{id:91,name:"Baby Shampoo 500ml",price:549,old:800,cat:"Baby",img:"https://images.unsplash.com/photo-1584839404042-8bc21d240e91?w=400"},
+{id:92,name:"Kids School Shoes Black",price:1799,old:2500,cat:"Shoes",img:"https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=400"},
+{id:93,name:"Ladies Sneakers White Pink",price:2199,old:3100,cat:"Shoes",img:"https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400"},
+{id:94,name:"Men's Sandals Leather",price:1299,old:1900,cat:"Shoes",img:"https://images.unsplash.com/photo-1603487742131-4160ec999306?w=400"},
+{id:95,name:"Phone Cover Samsung A14",price:349,old:600,cat:"Phones",img:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400"},
+{id:96,name:"Screen Protector Tempered",price:299,old:500,cat:"Phones",img:"https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400"},
+{id:97,name:"Earphones Wired Bass",price:499,old:800,cat:"Electronics",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
+{id:98,name:"Headphones Wireless Noise Cancel",price:2499,old:3600,cat:"Electronics",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
+{id:99,name:"Power Bank 10000mAh Fast Charge",price:1799,old:2600,cat:"Electronics",img:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400"},
+{id:100,name:"Tripod Stand For Phone + Ring Light",price:1299,old:1900,cat:"Electronics",img:"https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=400"},
+{id:101,name:"Jumia Style Flash Sale - Smart TV 43 inch 4K",price:27999,old:35999,cat:"Electronics",img:"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400"},
+{id:102,name:"Jumia Style Flash Sale - Fridge 150L",price:34999,old:42999,cat:"Home",img:"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc?w=400"},
+];
+let saved=localStorage.getItem('kutus_products');
+if(saved) products=JSON.parse(saved);
+let cart=JSON.parse(localStorage.getItem('kutus_cart')||'[]');
+function render(list){
+document.getElementById('grid').innerHTML=list.map(p=>`
+<div class="card">
+<img src="${p.img}" onclick="openPopup(${p.id})" style="cursor:pointer">
+<div class="info"><h3>${p.name}</h3>
+<div class="price">KES ${p.price.toLocaleString()} <span class="old">${p.old.toLocaleString()}</span></div>
+<button onclick="addToCart(${p.id})">Add to Cart 🛒</button>
+</div></div>`).join('');
+updateCart();
+function openPopup(id){
+let p=products.find(x=>x.id===id);
+document.getElementById('popImg').src=p.img;
+document.getElementById('popName').innerText=p.name;
+document.getElementById('popPrice').innerHTML='KES '+p.price.toLocaleString()+' <span style="color:#999;text-decoration:line-through;font-size:14px">'+p.old.toLocaleString()+'</span>';
+document.getElementById('popAdd').onclick=()=>{addToCart(id); closePopup();};
+let pop=document.getElementById('popup'); pop.style.display='flex';
+}
+function closePopup(){document.getElementById('popup').style.display='none';}
+}
+function addToCart(id){
+let item=cart.find(i=>i.id===id);
+if(item) item.qty++; else {let p=products.find(x=>x.id===id); cart.push({...p,qty:1});}
+localStorage.setItem('kutus_cart',JSON.stringify(cart));
+updateCart(); alert('Added to cart ✅');
+}
+function updateCart(){let n=cart.reduce((a,b)=>a+b.qty,0); document.getElementById('cartCount').innerText=n;}
+function filterCat(c,el){
+document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active')); el.classList.add('active');
+render(c==='All'?products:products.filter(p=>p.cat===c));
+}
+function searchNow(){
+let q=document.getElementById('searchInput').value.toLowerCase();
+render(products.filter(p=>p.name.toLowerCase().includes(q)));
+}
+render(products);
+</script>
+</body>
+</html>

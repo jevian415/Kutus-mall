@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Kutus Mall</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}body{background:#f5f5f5}header{background:#111;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}header a{color:#fff;text-decoration:none}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:10px}.stat{background:#fff;padding:15px;border-radius:12px;text-align:center}.stat b{font-size:22px;color:#ff6a00}.tabs{display:flex;gap:8px;padding:0 10px}.tabs div{background:#fff;padding:10px 15px;border-radius:20px;cursor:pointer;font-weight:bold;font-size:13px}.tabs div.active{background:#ff6a00;color:#fff}.box{background:#fff;margin:10px;padding:15px;border-radius:12px}.order{border:1px solid #eee;padding:12px;border-radius:10px;margin:8px 0}.order button{padding:7px 12px;border:none;border-radius:8px;cursor:pointer;margin:3px}input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}.addBtn{background:#ff6a00;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;width:100%;cursor:pointer}.prod{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}.prod img{width:50px;height:50px;object-fit:cover;border-radius:8px}.prod button{background:red;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}</style>
+</head><body>
+<header><span>⚙️ Kutus Mall ADMIN</span><a href="index.html">View Shop →</a></header>
+<div class="stats">
+<div class="stat"><div>Orders</div><b id="totalOrders">0</b></div>
+<div class="stat"><div>Sales</div><b id="totalSales">KES 0</b></div>
+<div class="stat"><div>Products</div><b id="totalProds">0</b></div>
+</div>
+<div class="tabs"><div id="tOrders" class="active" onclick="show('orders')">📦 Orders</div><div id="tProds" onclick="show('prods')">🛍️ Products</div><div id="tAdd" onclick="show('add')">➕ Add Product</div></div>
+
+<div id="secOrders" class="box"><h3>All Orders</h3><div id="ordersList"></div></div>
+<div id="secProds" class="box" style="display:none"><h3>All Products</h3><div id="prodsList"></div></div>
+<div id="secAdd" class="box" style="display:none"><h3>Add New Product</h3>
+<input id="pName" placeholder="Product Name - e.g. Tecno Spark 20">
+<input id="pPrice" type="number" placeholder="Price - e.g. 15999">
+<input id="pOld" type="number" placeholder="Old Price - e.g. 19999">
+<select id="pCat"><option>Phones</option><option>Shoes</option><option>Fashion</option><option>Electronics</option><option>Beauty</option><option>Home</option><option>Baby</option><option>Toys</option><option>Sports</option></select>
+<input id="pImg" placeholder="Image Link - paste Unsplash link">
+<button class="addBtn" onclick="addProduct()">Add Product ✅</button>
+<p style="font-size:12px;color:#666;margin-top:8px">Tip: Go to unsplash.com, search product, right click image > Copy Image Address</p>
+</div>
+
+<script>
+function show(sec){
+document.getElementById('secOrders').style.display=sec==='orders'?'block':'none';
+document.getElementById('secProds').style.display=sec==='prods'?'block':'none';
+document.getElementById('secAdd').style.display=sec==='add'?'block':'none';
+document.getElementById('tOrders').classList.toggle('active',sec==='orders');
+document.getElementById('tProds').classList.toggle('active',sec==='prods');
+document.getElementById('tAdd').classList.toggle('active',sec==='add');
+}
+function load(){
+let orders=JSON.parse(localStorage.getItem('kutus_orders')||'[]');
+let prods=JSON.parse(localStorage.getItem('kutus_products')||'[]');
+if(prods.length===0){prods=JSON.parse(localStorage.getItem('kutus_products')||'[]');}
+// fallback: if no saved, use count from index products - we store on first load
+document.getElementById('totalOrders').innerText=orders.length;
+document.getElementById('totalSales').innerText='KES '+orders.reduce((a,b)=>a+b.total,0).toLocaleString();
+document.getElementById('totalProds').innerText=prods.length||'102';
+document.getElementById('ordersList').innerHTML=orders.length===0?'<p>No orders yet. Place a test order.</p>':orders.map((o,i)=>`<div class="order"><b>${o.id}</b> - ${o.name} (${o.phone})<br><small>${o.addr} | ${o.date} | ${o.method}</small><br>${o.items.map(x=>x.name+' x'+x.qty).join('<br>')}<br><b>Total: KES ${o.total.toLocaleString()}</b> - <span style="color:#ff6a00">${o.status}</span><br><button style="background:green;color:#fff" onclick="setStatus(${i},'Delivered')">Mark Delivered ✅</button><button style="background:#ff6a00;color:#fff" onclick="setStatus(${i},'On The Way')">On The Way 🚚</button><button style="background:red;color:#fff" onclick="delOrder(${i})">Delete</button></div>`).reverse().join('');
+document.getElementById('prodsList').innerHTML=prods.length===0?'<p>Products are in index.html (102 products). To manage here, add new ones below - they will appear on Home.</p>':prods.map((p,i)=>`<div class="prod"><img src="${p.img}"><div style="flex:1"><b>${p.name}</b><br><span style="color:#ff6a00">KES ${p.price.toLocaleString()}</span></div><button onclick="delProd(${i})">Delete</button></div>`).join('');
+}
+function setStatus(i,s){let o=JSON.parse(localStorage.getItem('kutus_orders')||'[]');o[i].status=s;localStorage.setItem('kutus_orders',JSON.stringify(o));load();}
+function delOrder(i){if(!confirm('Delete order?'))return;let o=JSON.parse(localStorage.getItem('kutus_orders')||'[]');o.splice(i,1);localStorage.setItem('kutus_orders',JSON.stringify(o));load();}
+function delProd(i){let p=JSON.parse(localStorage.getItem('kutus_products')||'[]');p.splice(i,1);localStorage.setItem('kutus_products',JSON.stringify(p));load();}
+function addProduct(){
+let name=document.getElementById('pName').value, price=+document.getElementById('pPrice').value, old=+document.getElementById('pOld').value||price, cat=document.getElementById('pCat').value, img=document.getElementById('pImg').value||'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400';
+if(!name||!price){alert('Fill name and price');return;}
+// If first time, we need to get base products from index - we will store new ones, index will merge
+let prods=JSON.parse(localStorage.getItem('kutus_products')||'[]');
+if(prods.length===0){alert('First, open index.html once so base products load, then add here. Or this product will be the only one. Continue?');}
+// Actually to keep 102, we save only new products in separate list
+let news=JSON.parse(localStorage.getItem('kutus_new_products')||'[]'); news.push({id:Date.now(),name,price,old,cat,img}); localStorage.setItem('kutus_new_products',JSON.stringify(news));
+alert('Product added! It will show on Home ✅'); location.href='index.html';
+}
+load();
+</script></body></html>
